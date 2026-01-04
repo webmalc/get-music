@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <title>get-music</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/lux/bootstrap.min.css" crossorigin="anonymous">
+
+  </head>
+  <body class="text-center">
+    
+<div class="container">
+  <div class="row">
+    <div class="col-md-8 mx-auto">
+      <form action="/" method="post">
+        <h1 class="h3 mb-3 mt-5 fw-normal">Provide the URL to download</h1>
+
+        <div class="form-floating">
+          <input type="url" required class="form-control" id="url" name="url">
+          <label for="url">URL</label>
+        </div>
+        <div class="form-floating mt-3">
+          <input type="string" required class="form-control" id="dirname" name="dirname">
+          <label for="dirname">DIR</label>
+        </div>
+        <div class="form-check mt-3 text-start">
+          <input class="form-check-input" type="checkbox" value="ok" name="playlist" id="playlist">
+          <label class="form-check-label" for="playlist">
+            Make playlist
+          </label>
+        </div>
+        <button class="w-100 btn btn-primary mt-3" type="submit">Download</button>
+      </form>
+      <div class="mt-5">
+      {{range $job := $.jobs}}
+          <p>{{$job.StartedAt.Format "Jan 02 15:04:22"}} <a href="{{$job.URL}}" target="_blank">{{$job.URL}}</a> - 
+          {{ if eq $job.Status  "pending" }}
+            {{$job.Status}}
+          {{ else }}
+            <a href="#" data-bs-toggle="modal" data-bs-target="#{{$job.URL}}">{{$job.Status}}</a></p>
+          {{ end }}
+
+          <div class="modal fade" id="{{$job.URL}}" tabindex="-1" aria-labelledby="{{$job.URL}}Label" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="{{$job.URL}}Label">Output</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea class="form-control" rows="20" disabled>
+                        {{$job.Error }}
+                        {{$job.Output}}
+                    </textarea> 
+                </div>
+              </div>
+            </div>
+          </div>
+      {{end}}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+  </body>
+</html>
