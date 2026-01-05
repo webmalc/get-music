@@ -5,12 +5,14 @@ import (
 )
 
 type config struct {
-	outputPath string
-	spotdlPath string
-	username   string
-	password   string
-	redisHost  string
-	redisDB    int
+	outputPath      string
+	collectionsPath string
+	spotdlPath      string
+	username        string
+	password        string
+	redisHost       string
+	redisDB         int
+	port            string
 }
 
 // newConfig creates and initializes a new config.
@@ -23,6 +25,8 @@ func newConfig() *config {
 	config.password = viper.GetString("password")
 	config.redisHost = viper.GetString("redis_host")
 	config.redisDB = viper.GetInt("redis_db")
+	config.port = viper.GetString("port")
+	config.collectionsPath = viper.GetString("collections_path")
 
 	return config
 }
@@ -32,6 +36,7 @@ func (c *config) _init() {
 	viper.Reset()
 	viper.SetConfigName(".config")
 	viper.AddConfigPath(".")
+	viper.SetDefault("port", "8010")
 
 	err := viper.ReadInConfig()
 	if err != nil {

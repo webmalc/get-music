@@ -1,6 +1,9 @@
 package main
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 type Job struct {
 	URL        string    `json:"url"`
@@ -9,4 +12,21 @@ type Job struct {
 	FinishedAt time.Time `json:"finished_at"`
 	Error      string    `json:"error"`
 	Output     string    `json:"output"`
+}
+
+type JobRequest struct {
+	URL        string `json:"url"`
+	Dirname    string `json:"dirname"`
+	IsPlaylist bool   `json:"is_playlist"`
+}
+
+func (r *JobRequest) clean() {
+	r.URL = strings.TrimSpace(r.URL)
+	r.Dirname = strings.TrimSpace(r.Dirname)
+	r.Dirname = strings.ReplaceAll(r.Dirname, "/", "")
+	r.Dirname = strings.ReplaceAll(r.Dirname, ".", "")
+}
+
+func (r *JobRequest) validate() bool {
+	return r.URL != "" && r.Dirname != ""
 }

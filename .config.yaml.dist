@@ -1,4 +1,5 @@
 output_path: /some/output/path
+collection_path: 000_Collections
 spotdl_path: /usr/bin/spotdl
 username: username
 password: password

@@ -10,11 +10,12 @@ type router struct {
 }
 
 func (r *router) run() {
+	gin.SetMode(gin.ReleaseMode)
 	router := gin.Default()
 	router.LoadHTMLGlob("templates/*")
-	router.Use(gin.BasicAuth(gin.Accounts{r.config.username: r.config.password}))
+	// router.Use(gin.BasicAuth(gin.Accounts{r.config.username: r.config.password}))
 	r.initRoutes(router)
-	err := router.Run(":8080")
+	err := router.Run(":" + r.config.port)
 	if err != nil {
 		panic(err)
 	}

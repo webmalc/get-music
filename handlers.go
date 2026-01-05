@@ -2,7 +2,6 @@ package main
 
 import (
 	"net/http"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -19,11 +18,14 @@ func (h *handlers) index(c *gin.Context) {
 }
 
 func (h *handlers) download(c *gin.Context) {
-	url := strings.TrimSpace(c.PostForm("url"))
-	dirname := strings.TrimSpace(c.PostForm("dirname"))
-	playlist := c.PostForm("playlist")
-	if url != "" && dirname != "" {
-		go h.manager.runJob(url, dirname, playlist == "ok")
+	request := &JobRequest{
+		URL:        c.PostForm("url"),
+		Dirname:    c.PostForm("dirname"),
+		IsPlaylist: c.PostForm("playlist") == "ok",
+	}
+	request.clean()
+	if request.validate() {
+		go h.manager.runJob(request)
 	}
 	c.Redirect(http.StatusFound, "/")
 }
