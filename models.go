@@ -15,9 +15,10 @@ type Job struct {
 }
 
 type JobRequest struct {
-	URL        string `json:"url"`
-	Dirname    string `json:"dirname"`
-	IsPlaylist bool   `json:"is_playlist"`
+	URL             string `json:"url"`
+	Dirname         string `json:"dirname"`
+	IsPlaylist      bool   `json:"is_playlist"`
+	IsColletionsDir bool   `json:"is_collections_dir"`
 }
 
 func (r *JobRequest) clean() {

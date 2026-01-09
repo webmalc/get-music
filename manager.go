@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"time"
@@ -11,6 +10,33 @@ import (
 type manager struct {
 	repo   *repo
 	config *config
+}
+
+func (m *manager) getJobs() []*Job {
+	return m.repo.getJobs()
+}
+
+func (m *manager) _getOutputPath(request *JobRequest) string {
+	output := m.config.outputPath
+	if request.IsColletionsDir {
+		output = filepath.Join(output, m.config.collectionsPath)
+	}
+	output = filepath.Join(output, request.Dirname)
+
+	return output
+}
+
+func (m *manager) _generatePlaylist(request *JobRequest, workingDir string) {
+	if !request.IsPlaylist {
+		return
+	}
+	cmd := exec.Command( //nolint:noctx,gosec // internal tool
+		"sh", "-c", fmt.Sprintf(
+			`find . -type f -iname "*.mp3" -printf "%%P\n" > "%s.m3u"`, request.Dirname,
+		),
+	)
+	cmd.Dir = workingDir
+	cmd.Run() //nolint:errcheck,gosec // internal tool
 }
 
 func (m *manager) runJob(request *JobRequest) *Job {
@@ -28,19 +54,12 @@ func (m *manager) runJob(request *JobRequest) *Job {
 	}
 
 	m.repo.addJob(job)
-	output := filepath.Join(m.config.outputPath, request.Dirname)
+	output := m._getOutputPath(request)
 	args := []string{request.URL, "--output", output}
-	playlistName := fmt.Sprintf("%s.m3u", request.Dirname)
-
-	if request.IsPlaylist {
-		output = filepath.Join(m.config.outputPath, m.config.collectionsPath)
-		args = append(args, "--m3u", playlistName)
-	}
 
 	cmd := exec.Command( //nolint:gosec,noctx // internal tool // internal tool
 		m.config.spotdlPath, args...,
 	)
-	cmd.Dir = m.config.outputPath
 	out, err := cmd.Output()
 	job.Output = string(out)
 	job.FinishedAt = time.Now()
@@ -54,12 +73,8 @@ func (m *manager) runJob(request *JobRequest) *Job {
 
 	job.Status = "finished"
 	m.repo.updateJob(job)
+	m._generatePlaylist(request, output)
 
-	if request.IsPlaylist {
-		os.Rename( //nolint:errcheck,gosec // not needed
-			filepath.Join(cmd.Dir, playlistName), filepath.Join(output, playlistName),
-		)
-	}
 	return job
 }
 

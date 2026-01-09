@@ -13,7 +13,7 @@ type handlers struct {
 
 func (h *handlers) index(c *gin.Context) {
 	c.HTML(http.StatusOK, "index.tmpl", gin.H{
-		"jobs": h.manager.repo.getJobs(),
+		"jobs": h.manager.getJobs(),
 	})
 }
 
@@ -23,6 +23,7 @@ func (h *handlers) download(c *gin.Context) {
 		Dirname:    c.PostForm("dirname"),
 		IsPlaylist: c.PostForm("playlist") == "ok",
 	}
+	request.IsColletionsDir = request.IsPlaylist
 	request.clean()
 	if request.validate() {
 		go h.manager.runJob(request)
